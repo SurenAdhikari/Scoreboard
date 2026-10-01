@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Category Scoreboard & Administrative Console - Brain Land Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        academy: ['Cinzel', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        academyBlue: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            800: '#0F172A',
+                            900: '#020617', 
+                        },
+                        academyGold: {
+                            100: '#FEF9C3',
+                            500: '#D97706',
+                            600: '#B45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .student-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .student-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .class-badge-active {
+            background-color: #D97706 !important;
+            color: #0F172A !important;
+            font-weight: 800;
+            border-color: #B45309 !important;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <div id="login-panel" class="flex-grow flex items-center justify-center p-4 bg-gradient-to-br from-academyBlue-800 to-academyBlue-900">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl max-w-sm w-full space-y-4">
+            <div class="text-center space-y-1">
+                <div class="w-12 h-12 bg-amber-500/10 text-amber-600 rounded-2xl flex items-center justify-center mx-auto text-xl mb-2 border border-amber-500/20">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 class="font-academy text-md font-bold tracking-wide text-slate-900">Administrative Gatekeeper</h2>
+                <p class="text-[11px] text-slate-400">Please authenticate to gain institutional scoreboard workspace privileges.</p>
+            </div>
+            
+            <form id="adminLoginForm" onsubmit="handleAdminLoginAuth(event)" class="space-y-3">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Administrative User ID</label>
+                    <div class="relative">
+                        <input type="text" id="login-username" required placeholder="Enter administrative handle..." class="w-full bg-slate-50 border border-slate-200 rounded-xl py-1.5 pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all">
+                        <i class="fa-solid fa-user absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Security Passkey</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl py-1.5 pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all">
+                        <i class="fa-solid fa-lock absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                    </div>
+                </div>
+                <div id="login-error-msg" class="hidden text-rose-600 font-bold text-[10px] bg-rose-50 border border-rose-100 rounded-lg p-2 text-center">
+                    Invalid administrative authorization keys. Try again.
+                </div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-academyBlue-800 font-bold text-xs py-2 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5 mt-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Unlock Core Roster Registry
+                </button>
+            </form>
+            <div class="text-center pt-1 border-t border-slate-100">
+                <span class="text-[9px] font-mono text-slate-400">Access Node Configuration System Fixed</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="core-workspace" class="hidden flex-col flex-grow">
+        <header class="bg-academyBlue-800 text-white py-5 px-6 border-b-4 border-academyGold-500 no-print">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="text-center md:text-left w-full md:w-auto">
+                    <div class="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-500/30 px-3 py-0.5 rounded-full text-[10px] font-bold text-amber-400 uppercase tracking-widest mb-1">
+                        <i class="fa-solid fa-trophy"></i> Master Administrative & Merit Registry
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 group border-b border-dashed border-slate-700 focus-within:border-amber-500 max-w-2xl py-0.5">
+                        <input type="text" id="schoolNameInput" onkeyup="handleSchoolRenaming()" value="BRAIN LAND ACADEMY" 
+                               class="font-academy text-xl lg:text-2xl font-black tracking-wide text-white bg-transparent focus:outline-none w-72 md:w-96 cursor-pointer" title="Click to change your School Name">
+                        <span class="text-amber-400 font-sans font-extrabold text-xl lg:text-2xl tracking-wide shrink-0">| INSTITUTIONAL SCOREBOARD</span>
+                        <i class="fa-solid fa-pen text-[10px] text-slate-500 group-hover:text-amber-400 transition ml-1"></i>
+                    </div>
+                    <p class="text-slate-300 font-light text-xs mt-1.5">
+                        Track performance metrics, manage class sections, view live point logs, and run high/low scorer standouts. All entries save automatically to browser data memory.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap gap-2 text-xs justify-center shrink-0">
+                    <button onclick="triggerMonthlyReset()" class="flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-academyBlue-800 px-3.5 py-2 rounded-xl font-bold transition shadow-sm">
+                        <i class="fa-solid fa-calendar-check"></i> Reset New Month Race
+                    </button>
+                    <button onclick="openWipeModal()" class="flex items-center justify-center gap-1.5 bg-rose-600/20 hover:bg-rose-600 hover:text-white text-rose-300 px-3 py-2 rounded-xl font-medium border border-rose-500/30 transition">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Reset Permanently
+                    </button>
+                    <button onclick="handleAdminSignOut()" class="flex items-center justify-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-2 rounded-xl font-semibold transition border border-slate-600">
+                        <i class="fa-solid fa-right-from-bracket text-amber-400"></i> Lock Console
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <section class="bg-academyBlue-900 text-white border-b border-slate-800 sticky top-0 z-50 shadow-md no-print">
+            <div class="max-w-7xl mx-auto px-6 py-2 flex flex-col lg:flex-row items-center justify-between gap-2">
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-network-wired"></i> Select Active Grade:
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 justify-start w-full overflow-x-auto custom-scroll pb-1 lg:pb-0">
+                    <script>
+                        for(let c=1; c<=10; c++) {
+                            document.write(`
+                                <button id="btn-class-${c}" onclick="switchActiveGrade(${c})" class="px-3 py-1 text-xs font-bold bg-slate-800 border border-slate-700 hover:border-amber-500 rounded-lg transition-all text-white">
+                                    Class ${c}
+                                </button>
+                            `);
+                        }
+                    </script>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white border-b border-slate-200 shadow-xs no-print">
+            <div class="max-w-7xl mx-auto px-6 py-2.5 flex flex-col md:flex-row justify-between items-center gap-4">
+                
+                <div class="flex flex-wrap items-center bg-slate-100 p-1 rounded-xl gap-2 w-full md:w-auto">
+                    <div class="flex items-center gap-2 bg-white px-2.5 py-1 rounded-lg border border-slate-200/60 shadow-xs">
+                        <label id="lbl-cfg-s1" class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Sec A Custom Title:</label>
+                        <input type="text" id="config-sec1" onkeyup="handleSectionRenaming()" value="Section Alpha" class="text-xs font-bold text-slate-800 bg-transparent focus:outline-none border-b border-dashed border-slate-300 focus:border-amber-500 w-32 transition">
+                    </div>
+                    <div class="flex items-center gap-2 bg-white px-2.5 py-1 rounded-lg border border-slate-200/60 shadow-xs">
+                        <label id="lbl-cfg-s2" class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Sec B Custom Title:</label>
+                        <input type="text" id="config-sec2" onkeyup="handleSectionRenaming()" value="Section Beta" class="text-xs font-bold text-slate-800 bg-transparent focus:outline-none border-b border-dashed border-slate-300 focus:border-amber-500 w-32 transition">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <div class="relative w-full sm:w-64">
+                        <input id="studentFinder" onkeyup="executeLiveRosterQuery()" type="text" placeholder="Filter current view by student name..." 
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl py-1.5 pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500 transition-all">
+                        <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main class="flex-grow max-w-7xl w-full mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="lg:col-span-1 no-print space-y-6">
+                
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+                    <div class="border-b border-slate-100 pb-2">
+                        <h2 class="text-xs font-bold font-academy tracking-wide text-academyBlue-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-plus text-amber-500"></i> Add Student Manually
+                        </h2>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Enroll a student directly into the active class chosen above.</p>
+                    </div>
+                    <form id="addStudentForm" onsubmit="dispatchNewStudentEnrollment(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Target Section Stream</label>
+                            <select id="add-field-section" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                                <option value="s1">Section A</option>
+                                <option value="s2">Section B</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Full Student Name</label>
+                            <input type="text" id="add-field-name" required placeholder="Type student's legal name..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-1.5 rounded-xl transition shadow-xs flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-plus text-[10px]"></i> Commit Enrollment to Roster
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+                    <div>
+                        <h2 class="text-xs font-bold font-academy tracking-wide text-academyBlue-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-calculator text-amber-500"></i> Transaction Point Calculator
+                        </h2>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Select an operation below to compute point logs and standings balances.</p>
+                    </div>
+
+                    <form id="behaviorLogForm" onsubmit="dispatchFormSubmission(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Target Student Profile</label>
+                            <select id="field-target" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none transition"></select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Target Metric Category</label>
+                            <select id="field-category" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none transition">
+                                <option value="hygiene_good">Proper Hygiene Maintenance of Belongings [+10 Pts]</option>
+                                <option value="proper_behave">Proper Behavior (Proper Behaved) [+10 Pts]</option>
+                                <option value="misbehave">Behavioral Misbehavior Infraction [-10 Pts]</option>
+                                <option value="cw_incomplete">Regularly classwork incomplete [-10 Pts]</option>
+                                <option value="hygiene_poor">Poor Hygiene Maintenance of Belongings [-10 Pts]</option>
+                                <option value="handwriting_low">Handwriting Low Performance [-5 Pts]</option>
+                                <option value="peer_good">Peer Relations (Positive Cooperation) [+10 Pts]</option>
+                                <option value="peer_bad">Peer Relations (Conflict / Abuse) [-10 Pts]</option>
+                                <option value="handwriting">Handwriting Performance Improving [+5 Pts]</option>
+                                <option value="hw_done">Homework Tasks (Submitted On-Time) [+5 Pts]</option>
+                                <option value="hw_miss">Homework Tasks (Missing / Overdue) [-10 Pts]</option>
+                                <option value="cw_done">Classwork Progress (Task Complete) [+5 Pts]</option>
+                                <option value="late_arr">Late Arrival Record (Tardy Notice) [-5 Pts]</option>
+                                <option value="absent">Absent Record Log (Unexcused Absence) [-5 Pts]</option>
+                                <option value="eca_part">ECA Engagement (General Participation) [+10 Pts]</option>
+                                <option value="eca_win">ECA Engagement (Winner / Tournament First Place) [+25 Pts]</option>
+                                <option value="ptm_absent">Parent absent on PTM and Results [-5 Pts]</option>
+                                <option value="ptm_present">Parent present on PTM and Results [+5 Pts]</option>
+                                <option value="monthly_regular">Regular present on whole month [+10 Pts]</option>
+                                <option value="project_done">Project work completion and submission [+5 Pts]</option>
+                                <option value="project_incomplete">Project work incomplete (missing/overdue) [-5 Pts]</option>
+                                <option value="ut_top_five">Unit test Top five merit list [+10 Pts]</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Performance Remarks Narrative <span class="text-slate-400 font-normal">(Optional)</span></label>
+                            <textarea id="field-remarks" placeholder="Type comments if needed..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none h-16 resize-none transition leading-normal"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-academyBlue-800 hover:bg-academyBlue-900 text-white font-bold text-xs py-2 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk text-amber-400"></i> Mutate Score & Append Activity
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+
+                <div class="bg-gradient-to-br from-academyBlue-800 to-academyBlue-900 text-white rounded-2xl p-4 shadow-md border border-amber-500/10 space-y-3">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-amber-400 text-xs"></i>
+                        <h3 class="font-academy text-xs font-bold uppercase tracking-wider text-slate-200">Class Performance Standings (Active Grade View)</h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-white/5 border border-emerald-500/20 rounded-xl p-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 bg-emerald-500/15 rounded-lg flex items-center justify-center text-emerald-400 text-xs">
+                                    <i class="fa-solid fa-crown"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] text-slate-400 font-bold uppercase">Top Performer</p>
+                                    <p id="board-top-name" class="font-semibold text-slate-200">No students found</p>
+                                </div>
+                            </div>
+                            <span id="board-top-pts" class="font-black text-emerald-400 text-sm">--</span>
+                        </div>
+                        <div class="bg-white/5 border border-rose-500/20 rounded-xl p-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 bg-rose-500/15 rounded-lg flex items-center justify-center text-rose-400 text-xs">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] text-slate-400 font-bold uppercase">Needs Support</p>
+                                    <p id="board-low-name" class="font-semibold text-slate-200">No students found</p>
+                                </div>
+                            </div>
+                            <span id="board-low-pts" class="font-black text-rose-400 text-sm">--</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="wrapper-s1" class="space-y-3">
+                    <div class="border-l-4 border-amber-500 pl-3 py-0.5">
+                        <h2 id="lbl-section-s1" class="text-sm font-extrabold font-academy text-slate-900 tracking-wide"></h2>
+                    </div>
+                    <div id="grid-s1" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+
+                <div id="wrapper-s2" class="space-y-3 pt-2">
+                    <div class="border-l-4 border-indigo-600 pl-3 py-0.5">
+                        <h2 id="lbl-section-s2" class="text-sm font-extrabold font-academy text-slate-900 tracking-wide"></h2>
+                    </div>
+                    <div id="grid-s2" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="confirm-wipe-modal" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-3">
+            <div class="flex items-center gap-2 text-rose-600">
+                <i class="fa-solid fa-triangle-exclamation text-lg animate-pulse"></i>
+                <h4 class="font-bold font-academy text-slate-900 text-xs">Reset Permanently?</h4>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Are you absolutely sure you want to proceed? This will erase all registered student records and point ledger entries completely across Classes 1-10.</p>
+            <div class="flex justify-end gap-2 text-xs pt-1">
+                <button onclick="closeWipeModal()" class="bg-slate-100 hover:bg-slate-200 font-semibold px-3 py-1.5 rounded-lg text-slate-600 transition">Cancel</button>
+                <button onclick="executeGlobalSystemWipe()" class="bg-rose-600 hover:bg-rose-700 font-bold px-4 py-1.5 rounded-lg text-white transition">Reset Permanently</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let globalSchoolDatabase = {};
+        let activeClassSelected = 1;
+        let activeSchoolName = "BRAIN LAND ACADEMY";
+        
+        const customPointsWeightConfig = {
+            hygiene_good: 10,
+            proper_behave: 10,
+            misbehave: -10,
+            cw_incomplete: -10,
+            hygiene_poor: -10,
+            handwriting_low: -5,
+            peer_good: 10, peer_bad: -10, handwriting: 5, hw_done: 5, hw_miss: -10, 
+            cw_done: 5, late_arr: -5, absent: -5, eca_part: 10, eca_win: 25,
+            ptm_absent: -5, ptm_present: 5, monthly_regular: 10,
+            project_done: 5, project_incomplete: -5, ut_top_five: 10
+        };
+
+        const customCategoryLabelStrings = {
+            hygiene_good: "Proper Hygiene Maintenance of Belongings",
+            proper_behave: "Proper Behavior",
+            misbehave: "Behavioral Misbehavior",
+            cw_incomplete: "Regularly classwork incomplete",
+            hygiene_poor: "Poor Hygiene / Belongings",
+            handwriting_low: "Handwriting Low Performance",
+            peer_good: "Positive Peer Cooperation",
+            peer_bad: "Peer Conflict / Infraction",
+            handwriting: "Handwriting Improving Status",
+            hw_done: "Homework Completed On-Time",
+            hw_miss: "Homework Missing / Overdue",
+            cw_done: "Classwork Exercise Completed",
+            late_arr: "Late Arrival Attendance Log",
+            absent: "Absent Record Entry",
+            eca_part: "ECA Participation Record",
+            eca_win: "ECA Winner Bonus Award",
+            ptm_absent: "Parent absent on PTM and Results",
+            ptm_present: "Parent present on PTM and Results",
+            monthly_regular: "Regular present on whole month",
+            project_done: "Project work completion and submission",
+            project_incomplete: "Project work incomplete (missing/overdue)",
+            ut_top_five: "Unit test Top five merit list"
+        };
+
+        window.onload = function() {
+            bootstrapSchoolDatabase();
+            evaluateAuthSessionState();
+        };
+
+        // GATEKEEPER AUTHORIZATION IMPLEMENTATION
+        function evaluateAuthSessionState() {
+            const loginPanel = document.getElementById('login-panel');
+            const coreWorkspace = document.getElementById('core-workspace');
+            
+            if (sessionStorage.getItem('bla_admin_session') === 'authorized') {
+                loginPanel.style.display = 'none';
+                coreWorkspace.style.display = 'flex';
+                renderActiveWorkspaceView();
+            } else {
+                loginPanel.style.display = 'flex';
+                coreWorkspace.style.display = 'none';
+            }
+        }
+
+        function handleAdminLoginAuth(e) {
+            e.preventDefault();
+            // Added .trim() and .toLowerCase() to handle keyboard formatting errors gracefully
+            const userHandle = document.getElementById('login-username').value.trim().toLowerCase();
+            const securityKey = document.getElementById('login-password').value.trim();
+            const errorBanner = document.getElementById('login-error-msg');
+
+            if (userHandle === 'suren' && securityKey === 'coordinator@suren') {
+                errorBanner.classList.add('hidden');
+                sessionStorage.setItem('bla_admin_session', 'authorized');
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+                evaluateAuthSessionState();
+            } else {
+                errorBanner.classList.remove('hidden');
+            }
+        }
+
+        function handleAdminSignOut() {
+            sessionStorage.removeItem('bla_admin_session');
+            evaluateAuthSessionState();
+        }
+
+        function bootstrapSchoolDatabase() {
+            if (localStorage.getItem('bla_reward_engine_v4_final')) {
+                globalSchoolDatabase = JSON.parse(localStorage.getItem('bla_reward_engine_v4_final'));
+            } else {
+                for (let c = 1; c <= 10; c++) {
+                    globalSchoolDatabase[c] = {
+                        labels: { s1: `Class ${c} - Section Alpha`, s2: `Class ${c} - Section Beta` },
+                        students: [
+                            { id: `STU-${c}01`, name: "Aayush Shrestha", section: "s1", currentScore: 0, history: [] },
+                            { id: `STU-${c}02`, name: "Samaira Joshi", section: "s1", currentScore: 0, history: [] },
+                            { id: `STU-${c}03`, name: "Prerna Thapa", section: "s2", currentScore: 0, history: [] },
+                            { id: `STU-${c}04`, name: "Rohan Sharma", section: "s2", currentScore: 0, history: [] }
+                        ]
+                    };
+                }
+                saveSchoolDatabaseToCache();
+            }
+
+            if (localStorage.getItem('bla_school_name_string')) {
+                activeSchoolName = localStorage.getItem('bla_school_name_string');
+            }
+            document.getElementById('schoolNameInput').value = activeSchoolName;
+
+            syncClassBadgeStyles();
+        }
+
+        function saveSchoolDatabaseToCache() {
+            localStorage.setItem('bla_reward_engine_v4_final', JSON.stringify(globalSchoolDatabase));
+        }
+
+        function handleSchoolRenaming() {
+            activeSchoolName = document.getElementById('schoolNameInput').value.trim() || "BRAIN LAND ACADEMY";
+            localStorage.setItem('bla_school_name_string', activeSchoolName);
+        }
+
+        function switchActiveGrade(gradeNum) {
+            activeClassSelected = gradeNum;
+            syncClassBadgeStyles();
+            
+            const configLabels = globalSchoolDatabase[activeClassSelected].labels;
+            document.getElementById('config-sec1').value = configLabels.s1;
+            document.getElementById('config-sec2').value = configLabels.s2;
+
+            renderActiveWorkspaceView();
+        }
+
+        function syncClassBadgeStyles() {
+            for(let c=1; c<=10; c++) {
+                const targetBtn = document.getElementById(`btn-class-${c}`);
+                if(targetBtn) {
+                    targetBtn.className = "px-3 py-1 text-xs font-bold bg-slate-800 border border-slate-700 hover:border-amber-500 rounded-lg transition-all text-white";
+                }
+            }
+            const activeBtn = document.getElementById(`btn-class-${activeClassSelected}`);
+            if(activeBtn) activeBtn.className = "px-3 py-1 text-xs font-black bg-amber-500 text-academyBlue-800 border border-amber-600 rounded-lg shadow-sm class-badge-active";
+        }
+
+        function handleSectionRenaming() {
+            globalSchoolDatabase[activeClassSelected].labels.s1 = document.getElementById('config-sec1').value || `Class ${activeClassSelected} - Sec A`;
+            globalSchoolDatabase[activeClassSelected].labels.s2 = document.getElementById('config-sec2').value || `Class ${activeClassSelected} - Sec B`;
+            saveSchoolDatabaseToCache();
+            renderActiveWorkspaceView();
+        }
+
+        function dispatchNewStudentEnrollment(e) {
+            e.preventDefault();
+            const chosenStream = document.getElementById('add-field-section').value;
+            const enteredName = document.getElementById('add-field-name').value.trim();
+            if(!enteredName) return;
+
+            const randomUuidString = 'STU-' + Math.floor(100000 + Math.random() * 900000);
+            
+            const newStudentObject = {
+                id: randomUuidString,
+                name: enteredName,
+                section: chosenStream,
+                currentScore: 0,
+                history: []
+            };
+
+            globalSchoolDatabase[activeClassSelected].students.push(newStudentObject);
+            saveSchoolDatabaseToCache();
+            
+            document.getElementById('add-field-name').value = '';
+            renderActiveWorkspaceView();
+        }
+
+        function executeManualStudentExpulsion(studentUniqueId) {
+            if(confirm("Confirm Removal: Are you sure you want to remove this student from the active class registry? All associated logs will be lost.")) {
+                const pool = globalSchoolDatabase[activeClassSelected].students;
+                globalSchoolDatabase[activeClassSelected].students = pool.filter(s => s.id !== studentUniqueId);
+                saveSchoolDatabaseToCache();
+                renderActiveWorkspaceView();
+            }
+        }
+
+        function executeLiveStudentRenaming(studentUniqueId, structuralElementInput) {
+            const cleanUpdatedName = structuralElementInput.value.trim();
+            if(!cleanUpdatedName) return;
+
+            const pool = globalSchoolDatabase[activeClassSelected].students;
+            const targetIndex = pool.findIndex(s => s.id === studentUniqueId);
+            if(targetIndex !== -1) {
+                pool[targetIndex].name = cleanUpdatedName;
+                saveSchoolDatabaseToCache();
+                syncTargetDropdownSelectorOnly(); 
+            }
+        }
+
+        function updateSingleLogField(studentId, logIndex, textInputNode) {
+            const pool = globalSchoolDatabase[activeClassSelected].students;
+            const targetStudent = pool.find(s => s.id === studentId);
+            if (targetStudent && targetStudent.history && targetStudent.history[logIndex]) {
+                targetStudent.history[logIndex].text = textInputNode.value.trim();
+                saveSchoolDatabaseToCache();
+            }
+        }
+
+        function deleteSingleLogField(studentId, logIndex) {
+            if (confirm("Delete this individual transaction item? The corresponding points balance will adjust accordingly.")) {
+                const pool = globalSchoolDatabase[activeClassSelected].students;
+                const targetStudent = pool.find(s => s.id === studentId);
+                if (targetStudent && targetStudent.history && targetStudent.history[logIndex]) {
+                    const deltaToSubtract = targetStudent.history[logIndex].delta;
+                    targetStudent.currentScore -= deltaToSubtract;
+                    targetStudent.history.splice(logIndex, 1);
+                    saveSchoolDatabaseToCache();
+                    renderActiveWorkspaceView();
+                }
+            }
+        }
+
+        function syncTargetDropdownSelectorOnly() {
+            const formTargetSelect = document.getElementById('field-target');
+            if (!formTargetSelect) return;
+            const savedValue = formTargetSelect.value;
+            formTargetSelect.innerHTML = '';
+            
+            globalSchoolDatabase[activeClassSelected].students.forEach(st => {
+                let opNode = document.createElement('option');
+                opNode.value = st.id;
+                opNode.innerText = `${st.name} (Ref ID: ${st.id})`;
+                formTargetSelect.appendChild(opNode);
+            });
+            formTargetSelect.value = savedValue;
+        }
+
+        function computeClassroomGlobalStandings() {
+            const pool = globalSchoolDatabase[activeClassSelected].students;
+            
+            const topNameEl = document.getElementById('board-top-name');
+            const topPtsEl = document.getElementById('board-top-pts');
+            const lowNameEl = document.getElementById('board-low-name');
+            const lowPtsEl = document.getElementById('board-low-pts');
+
+            if(!pool || pool.length === 0) {
+                topNameEl.innerText = "No records"; topPtsEl.innerText = "--";
+                lowNameEl.innerText = "No records"; lowPtsEl.innerText = "--";
+                return;
+            }
+
+            let sortedRoster = [...pool].sort((a, b) => b.currentScore - a.currentScore);
+            let highStudent = sortedRoster[0];
+            let lowStudent = sortedRoster[sortedRoster.length - 1];
+
+            topNameEl.innerText = highStudent.name;
+            topPtsEl.innerText = `${highStudent.currentScore >= 0 ? '+' : ''}${highStudent.currentScore} Pts`;
+
+            lowNameEl.innerText = lowStudent.name;
+            lowPtsEl.innerText = `${lowStudent.currentScore >= 0 ? '+' : ''}${lowStudent.currentScore} Pts`;
+        }
+
+        function renderActiveWorkspaceView() {
+            if(sessionStorage.getItem('bla_admin_session') !== 'authorized') return;
+
+            const currentGradePkg = globalSchoolDatabase[activeClassSelected];
+            
+            document.getElementById('lbl-cfg-s1').innerText = `C${activeClassSelected} Sec A:`;
+            document.getElementById('lbl-cfg-s2').innerText = `C${activeClassSelected} Sec B:`;
+            document.getElementById('lbl-section-s1').innerText = currentGradePkg.labels.s1;
+            document.getElementById('lbl-section-s2').innerText = currentGradePkg.labels.s2;
+
+            const gridS1 = document.getElementById('grid-s1');
+            const gridS2 = document.getElementById('grid-s2');
+            
+            gridS1.innerHTML = '';
+            gridS2.innerHTML = '';
+
+            syncTargetDropdownSelectorOnly();
+            computeClassroomGlobalStandings();
+
+            currentGradePkg.students.forEach(student => {
+                let activityRowsFeedHTML = '';
+                
+                if(student.history && student.history.length > 0) {
+                    student.history.forEach((logItem, index) => {
+                        const scoreSign = logItem.delta >= 0 ? `+${logItem.delta}` : `${logItem.delta}`;
+                        const styleColorClass = logItem.delta >= 0 ? 'text-emerald-600 bg-emerald-50/70 border-emerald-200' : 'text-rose-600 bg-rose-50/70 border-rose-200';
+                        
+                        activityRowsFeedHTML += `
+                            <div class="group/log relative flex flex-col gap-1 text-[10px] border border-slate-100 rounded-lg p-2 ${styleColorClass}">
+                                <div class="flex justify-between items-start">
+                                    <span class="font-extrabold block text-[9px] uppercase tracking-wide max-w-[150px] truncate">${logItem.title}</span>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <span class="font-black text-[11px]">${scoreSign}</span>
+                                        <button onclick="deleteSingleLogField('${student.id}', ${index})" class="no-print opacity-0 group-hover/log:opacity-100 text-slate-400 hover:text-rose-600 transition ml-1" title="Delete this entry permanently">
+                                            <i class="fa-solid fa-xmark text-[9px]"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 mt-0.5">
+                                    <input type="text" value="${logItem.text || ''}" placeholder="Click to add remarks..." onchange="updateSingleLogField('${student.id}', ${index}, this)"
+                                           class="w-full bg-transparent border-b border-transparent hover:border-slate-300 focus:border-amber-500 font-normal italic text-slate-600 focus:outline-none text-[9px] py-0">
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    activityRowsFeedHTML = `<p class="text-[9px] text-slate-400 italic text-center py-2 bg-slate-50 rounded-lg border border-slate-100">No activity logged yet.</p>`;
+                }
+
+                const constructedHTMLCard = `
+                    <div class="student-card bg-white border border-slate-200 rounded-2xl p-4 flex flex-col justify-between" data-search-token="${student.name.toLowerCase()}">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div class="w-full">
+                                    <div class="flex items-center gap-1 group border-b border-dashed border-slate-200 focus-within:border-amber-500 max-w-[170px]">
+                                        <input type="text" value="${student.name}" onkeyup="executeLiveStudentRenaming('${student.id}', this)" 
+                                               class="text-xs font-bold font-academy text-slate-900 bg-transparent focus:outline-none w-full cursor-pointer py-0.5" title="Click here to rename this student profile directly">
+                                        <i class="fa-solid fa-pen text-[8px] text-slate-300 group-hover:text-amber-500 transition"></i>
+                                    </div>
+                                    <p class="text-[8px] text-slate-400 font-bold tracking-widest uppercase mt-1">Ref ID: ${student.id}</p>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <span class="inline-block text-[14px] font-black tracking-tighter ${student.currentScore >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                                        ${student.currentScore >= 0 ? '+' : ''}${student.currentScore}
+                                    </span>
+                                    <span class="block text-[8px] uppercase tracking-widest font-bold text-slate-400 -mt-1">Balance</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5 max-h-[140px] overflow-y-auto custom-scroll pr-0.5 mt-2">
+                                ${activityRowsFeedHTML}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-2.5 border-t border-slate-100 flex justify-between items-center no-print">
+                            <button onclick="quickAddPoints('${student.id}', 'proper_behave')" class="bg-amber-500/10 hover:bg-amber-500 hover:text-white text-amber-700 text-[10px] font-bold px-2 py-1 rounded-md transition flex items-center gap-1">
+                                <i class="fa-solid fa-face-smile"></i> Quick Good Behavior (+10)
+                            </button>
+                            <button onclick="executeManualStudentExpulsion('${student.id}')" class="text-slate-300 hover:text-rose-600 transition p-1" title="Remove student from roster completely">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                if(student.section === 's1') {
+                    gridS1.innerHTML += constructedHTMLCard;
+                } else if(student.section === 's2') {
+                    gridS2.innerHTML += constructedHTMLCard;
+                }
+            });
+
+            executeLiveRosterQuery();
+        }
+
+        function dispatchFormSubmission(e) {
+            e.preventDefault();
+            const targetId = document.getElementById('field-target').value;
+            const selectedCategory = document.getElementById('field-category').value;
+            const enteredRemarks = document.getElementById('field-remarks').value.trim();
+
+            if(!targetId || !selectedCategory) return;
+
+            const pointDelta = customPointsWeightConfig[selectedCategory] || 0;
+            const friendlyLabel = customCategoryLabelStrings[selectedCategory] || "Metric Mutation";
+
+            const pool = globalSchoolDatabase[activeClassSelected].students;
+            const targetStudent = pool.find(s => s.id === targetId);
+
+            if(targetStudent) {
+                targetStudent.currentScore += pointDelta;
+                if(!targetStudent.history) targetStudent.history = [];
+                
+                targetStudent.history.unshift({
+                    title: friendlyLabel,
+                    delta: pointDelta,
+                    text: enteredRemarks
+                });
+
+                saveSchoolDatabaseToCache();
+                document.getElementById('field-remarks').value = '';
+                renderActiveWorkspaceView();
+            }
+        }
+
+        function quickAddPoints(studentId, defaultCategoryKey) {
+            const pointDelta = customPointsWeightConfig[defaultCategoryKey] || 0;
+            const friendlyLabel = customCategoryLabelStrings[defaultCategoryKey] || "Quick Increment Entry";
+
+            const pool = globalSchoolDatabase[activeClassSelected].students;
+            const targetStudent = pool.find(s => s.id === studentId);
+
+            if(targetStudent) {
+                targetStudent.currentScore += pointDelta;
+                if(!targetStudent.history) targetStudent.history = [];
+                
+                targetStudent.history.unshift({
+                    title: friendlyLabel,
+                    delta: pointDelta,
+                    text: "Logged via quick shortcuts engine."
+                });
+
+                saveSchoolDatabaseToCache();
+                renderActiveWorkspaceView();
+            }
+        }
+
+        function executeLiveRosterQuery() {
+            const finderInput = document.getElementById('studentFinder');
+            if(!finderInput) return;
+            const userTokenString = finderInput.value.toLowerCase().trim();
+            const renderedCards = document.getElementsByClassName('student-card');
+
+            for(let item of renderedCards) {
+                const internalSearchKey = item.getAttribute('data-search-token') || '';
+                if(!userTokenString || internalSearchKey.includes(userTokenString)) {
+                    item.style.display = "flex";
+                } else {
+                    item.style.display = "none";
+                }
+            }
+        }
+
+        function triggerMonthlyReset() {
+            if(confirm("Monthly Race Reset: Proceeding will cycle your leaderboard tracker back to zero balances for all registered students across Classes 1-10. Historical feeds will be cleared. Confirm action?")) {
+                for (let c = 1; c <= 10; c++) {
+                    if(globalSchoolDatabase[c] && globalSchoolDatabase[c].students) {
+                        globalSchoolDatabase[c].students.forEach(st => {
+                            st.currentScore = 0;
+                            st.history = [];
+                        });
+                    }
+                }
+                saveSchoolDatabaseToCache();
+                renderActiveWorkspaceView();
+            }
+        }
+
+        function openWipeModal() {
+            document.getElementById('confirm-wipe-modal').classList.remove('hidden');
+        }
+
+        function closeWipeModal() {
+            document.getElementById('confirm-wipe-modal').classList.add('hidden');
+        }
+
+        function executeGlobalSystemWipe() {
+            localStorage.removeItem('bla_reward_engine_v4_final');
+            localStorage.removeItem('bla_school_name_string');
+            globalSchoolDatabase = {};
+            activeSchoolName = "BRAIN LAND ACADEMY";
+            bootstrapSchoolDatabase();
+            closeWipeModal();
+            renderActiveWorkspaceView();
+        }
+    </script>
+</body>
+</html>
